@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Submits the Opportunity that started the flow. The process name is left blank, so Salesforce uses the active approval process whose entry criteria the record meets.</description>
+        <name>Submit_for_Approval</name>
+        <label>Submit for Approval</label>
+        <locationX>176</locationX>
+        <locationY>431</locationY>
+        <actionName>submit</actionName>
+        <actionType>submit</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>objectId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>submit</nameSegment>
+    </actionCalls>
+    <apiVersion>67.0</apiVersion>
+    <description>When Discount % is new or changed, is above 20 and the deal is not already Pending, sets Deal Desk Status to Pending and submits the Opportunity for approval.</description>
+    <environments>Default</environments>
+    <interviewLabel>Submit Discount for Approval {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Submit Discount for Approval</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <description>Runs before the submission, because the record is locked once it is in approval.</description>
+        <name>Set_Status_to_Pending</name>
+        <label>Set Status to Pending</label>
+        <locationX>176</locationX>
+        <locationY>323</locationY>
+        <connector>
+            <targetReference>Submit_for_Approval</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Deal_Desk_Status__c</field>
+            <value>
+                <stringValue>Pending</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_Status_to_Pending</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>false</doesRequireRecordChangedToMeetCriteria>
+        <filterFormula>AND(
+  OR(ISNEW(), ISCHANGED({!$Record.Discount_Percent__c})),
+  {!$Record.Discount_Percent__c} &gt; 20,
+  NOT(ISPICKVAL({!$Record.Deal_Desk_Status__c}, &quot;Pending&quot;))
+)</filterFormula>
+        <object>Opportunity</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
